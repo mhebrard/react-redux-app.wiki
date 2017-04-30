@@ -603,3 +603,335 @@ const defaultRouter = (
 
 > In the Browser you can go in the inspector, in the `Redux` tab, 
 > and see some `@@router` actions dispatched when you change page.
+
+## Todo App
+TodoApp component is composed of 3 sub-components. The form to add a todo, the list of todo, and a menu to change the filters.
+
+### Sub-components
+
+* create components
+
+~~~
+cd ../components
+touch add-todo.js todo-list.js footer.js
+~~~
+
+* code in `/src/components/add-todo.js`
+
+~~~
+import React from 'react';
+
+const AddTodo = () => (
+  <div>
+    <form>
+      <input
+        type="text"
+        />
+      <button type="submit">
+        Add todo
+      </button>
+    </form>
+  </div>
+);
+
+export default AddTodo;
+~~~
+
+* code in `/src/components/todo-list.js`
+
+~~~
+import React from 'react';
+
+const TodoList = () => (
+  <div>
+    This will be my TodoList
+  </div>
+);
+
+export default TodoList;
+~~~
+
+* code in `/src/components/footer.js`
+
+~~~
+import React from 'react';
+
+const Footer = () => (
+  <div>
+    Show:
+    {' '}
+    All
+    {' - '}
+    Active
+    {' - '}
+    Completed
+  </div>
+);
+
+export default Footer;
+~~~
+
+* prepare TodoApp to display the sub components
+* modif in `/src/components/todo-app.js`
+
+~~~
+import AddTodo from './add-todo';
+import TodoList from './todo-list';
+import Footer from './footer';
+~~~
+~~~
+const TodoApp = () => (
+  <div>
+    <AddTodo/>
+    <TodoList/>
+    <Footer/>
+  </div>
+);
+~~~
+
+> In the Browser you can see the different components of TodoApp
+
+### Display Todos
+
+In `store.js` we define a `defaultState` with one todo as example. Let's display it.
+TodoList component is composed of a list of Todo component.
+
+* create Todo component
+
+~~~
+touch todo.js
+~~~
+
+* code in `/src/components/todo.js`
+
+~~~
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
+
+class Todo extends Component {
+  // Bind the click handler to the component
+  constructor() {
+    super();
+    this.handleClick = this.handleClick.bind(this);
+  }
+  render() {
+    // The data of the todo to display
+    const {todo} = this.props;
+    return (
+      <li
+        style={{
+          textDecoration: todo.completed ? 'line-through' : 'none',
+          cursor: 'pointer'
+        }}
+        onClick={this.handleClick}
+        >
+        {todo.text}
+      </li>
+    );
+  }
+  // The action called on click
+  handleClick() {
+    this.props.todoOnClick(this.props.todo.id);
+  }
+}
+
+// Description of the specific data needed by the component
+Todo.propTypes = {
+  todo: PropTypes.shape({
+    id: PropTypes.number.isRequired,
+    completed: PropTypes.bool.isRequired,
+    text: PropTypes.string.isRequired
+  }).isRequired,
+  todoOnClick: PropTypes.func.isRequired
+};
+
+export default Todo;
+~~~
+
+* Todo component is instantiated by TodoList component
+* modif in `/src/components/todo-list.js`
+
+~~~
+import PropTypes from 'prop-types';
+import Todo from './todo';
+~~~
+~~~
+// The todo list and the action to pass to each todo
+const TodoList = ({todos, todoOnClick}) => (
+  <div>
+    <ul>
+      {todos.map(todo => {
+        return (
+          <Todo
+            key={todo.id}
+            todo={todo}
+            todoOnClick={todoOnClick}
+            />
+        );
+      })}
+    </ul>
+  </div>
+);
+~~~
+~~~
+// Description of the data needed by the component
+TodoList.propTypes = {
+  todos: PropTypes.arrayOf(PropTypes.shape({
+    id: PropTypes.number.isRequired,
+    completed: PropTypes.bool.isRequired,
+    text: PropTypes.string.isRequired
+  }).isRequired).isRequired,
+  todoOnClick: PropTypes.func.isRequired
+};
+~~~
+~~~
+// Default data if empty
+TodoList.defaultProps = {
+  todos: [{
+    id: 0,
+    completed: false,
+    text: 'default todo'
+  }],
+  todoOnClick: () => {
+    console.log('default');
+  }
+};
+~~~
+
+> In the Browser, you can see a list of one todo with the label `default todo`.
+> Notice that is it the default value set inside the TodoList component.
+> It is not the data from the Store (yet)
+
+### Connect the store
+
+Redux separate the **presentational components** render data, and the **containers components** that modify the data.
+Basically the presentational components do not know about the state or the actions. The containers will get the state and feed the components with the data they need to render. 
+In a Redux app, we need to **connect** the state with the component using a container.
+
+* create TodoAppContainer component
+
+~~~
+cd ../
+mkdir containers
+cd containers
+touch todo-app-container.js
+~~~
+
+* code in `/src/containers/todo-app-container.js`
+
+~~~
+import {connect} from 'react-redux';
+import {toggleTodo} from '../actions/index';
+import TodoApp from '../components/todo-app';
+
+const mapStateToProps = state => ({
+  todos: state.todos
+});
+
+const mapDispatchToProps = dispatch => ({
+  todoOnClick: id => dispatch(toggleTodo(id))
+});
+
+const TodoAppContainer = connect(
+  mapStateToProps,
+  mapDispatchToProps
+)(TodoApp);
+
+export default TodoAppContainer;
+~~~
+
+* update Router to use TodoAppContainer
+
+* modif in `/src/router.js`
+
+~~~
+import TodoAppContainer from './containers/todo-app-container';
+~~~
+~~~
+const defaultRouter = (
+  <Provider store={store}>
+    <Router history={history}>
+      <Route path="/" component={App}>
+        <IndexRoute component={Button}/>
+        <Route path="/todoapp" component={TodoAppContainer}/>
+      </Route>
+    </Router>
+  </Provider>
+);
+~~~
+
+* Update TodoApp to pass props to its children
+* modif in `/src/components/todo-app.js`
+
+~~~
+import React, {Component} from 'react';
+~~~
+~~~
+class TodoApp extends Component {
+  render() {
+    return (
+      <div>
+        <AddTodo {...this.props}/>
+        <TodoList {...this.props}/>
+        <Footer {...this.props}/>
+      </div>
+    );
+  }
+}
+~~~
+
+> In the Browser, you can see the todo labelled `Define the store` that come from the store.
+> You can toggle it back and forth.
+
+### Add Todo
+
+For adding a todo to the list we need to dispatch the action addTodo on submit the form.
+AddTodo should stay a presentational component. Then we need to give him the action addTodo using a container.
+We could create a AddTodoContainer, but we can also use the TodoAppContainer we already have to pass the actions to its children.
+
+* modif in `/src/components/add-todo.js`
+
+~~~
+import PropTypes from 'prop-types';
+~~~
+~~~
+const AddTodo = ({addOnSubmit}) => (
+  <div>
+    <form onSubmit={addOnSubmit}>
+      <input
+        type="text"
+        />
+      <button type="submit">
+        Add todo
+      </button>
+    </form>
+  </div>
+);
+~~~
+~~~
+AddTodo.propTypes = {
+  addOnSubmit: PropTypes.func.isRequired
+};
+
+* update TodoAppContainer to pass addOnSubmit
+* modif in `/src/containers/todo-app-containers.js`
+
+~~~
+import {addTodo, toggleTodo} from '../actions/index';
+~~~
+~~~
+const mapDispatchToProps = dispatch => ({
+  addOnSubmit: e => {
+    e.preventDefault();
+    const input = e.target.querySelector('input');
+    dispatch(addTodo(input.value));
+    input.value = '';
+  },
+  todoOnClick: id => dispatch(toggleTodo(id))
+});
+~~~
+
+> In the Browser, you can add a todo to the list using the form.
+
+### Filters
+...
