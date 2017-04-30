@@ -175,7 +175,7 @@ it('renders without crashing', () => {
 });
 ~~~
 
- * modif in `/src/index.js
+ * modif in `/src/index.js`
 
 ~~~
 import React from 'react';
@@ -372,3 +372,234 @@ button {
 > Click on the link in Button component change URL and display the TodoList component
 > Click on Main component title go back to the Home page with Button component
 > Browser navigation back and forward works fine.
+
+## Redux
+Here we add a TODO list as describe in [redux basics](http://redux.js.org/docs/basics/)
+
+### Store
+
+* create Store
+
+~~~
+touch store.js
+~~~
+
+* code in `/src/store.js`
+
+~~~
+import {createStore} from 'redux';
+import {syncHistoryWithStore} from 'react-router-redux';
+import {browserHistory} from 'react-router';
+
+const defaultState = {
+  todos: [
+    {id: 0, text: 'Define the store', completed: true}
+  ],
+  visibilityFilter: 'SHOW_ALL'
+};
+
+/* eslint-disable no-underscore-dangle */
+const store = createStore(
+  defaultState,
+  window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__()
+);
+/* eslint-enable */
+
+export const history = syncHistoryWithStore(browserHistory, store);
+
+export default store;
+~~~
+
+### Actions
+
+* create action types and actions
+
+~~~
+mkdir actions
+cd actions/
+touch index.js types.js
+~~~
+
+* code in `/src/actions/types.js`
+
+~~~
+export const Todos = {
+  ADD_TODO: 'ADD_TODO',
+  TOGGLE_TODO: 'TOGGLE_TODO'
+};
+
+export const VisibilityFilter = {
+  SET_VISIBILITY_FILTER: 'SET_VISIBILITY_FILTER'
+};
+
+export const Filters = {
+  SHOW_ALL: 'SHOW_ALL',
+  SHOW_COMPLETED: 'SHOW_COMPLETED',
+  SHOW_ACTIVE: 'SHOW_ACTIVE'
+};
+~~~
+
+* code in `/src/actions/index.js`
+
+~~~
+import {Todos, VisibilityFilter} from './types';
+
+export function addTodo(text) {
+  return {
+    type: Todos.ADD_TODO,
+    text
+  };
+}
+
+export function setVisibilityFilter(filter) {
+  return {
+    type: VisibilityFilter.SET_VISIBILITY_FILTER,
+    filter
+  };
+}
+
+export function toggleTodo(id) {
+  return {
+    type: Todos.TOGGLE_TODO,
+    id
+  };
+}
+~~~
+
+### Reducers
+
+* create one reducer by state element
+
+~~~
+cd ../
+mkdir reducers
+cd reducers/
+touch todos.js visibility-filter.js
+~~~
+
+* code in `/src/reducers/todos.js`
+
+~~~
+import {Todos} from '../actions/types';
+
+function todos(state = [], action) {
+  switch (action.type) {
+    case Todos.ADD_TODO:
+      return [
+        ...state,
+        {
+          id: state.length,
+          text: action.text,
+          completed: false
+        }
+      ];
+    case Todos.TOGGLE_TODO:
+      return state.map(todo => {
+        if (todo.id === action.id) {
+          return Object.assign({},
+            todo,
+            {completed: !todo.completed}
+          );
+        }
+        return todo;
+      });
+    default:
+      return state;
+  }
+}
+
+export default todos;
+~~~
+
+* code in `/src/reducers/visibility-filter.js`
+
+~~~
+import {VisibilityFilter, Filters} from '../actions/types';
+
+function visibilityFilter(state = Filters.SHOW_ALL, action) {
+  switch (action.type) {
+    case VisibilityFilter.SET_VISIBILITY_FILTER:
+      return action.filter;
+    default:
+      return state;
+  }
+}
+
+export default visibilityFilter;
+~~~
+
+* combine reducers in a root reducer
+* create a root reducer
+
+~~~
+touch index.js
+~~~
+
+* code in `/src/reducers/index.js`
+
+~~~
+import {combineReducers} from 'redux';
+import {routerReducer} from 'react-router-redux';
+
+import todos from './todos';
+import visibilityFilter from './visibility-filter';
+
+const rootReducer = combineReducers({
+  todos,
+  visibilityFilter,
+  routing: routerReducer
+});
+
+export default rootReducer;
+~~~
+
+### Update Store
+
+* modif id `/src/store.js`
+
+~~~
+import {Filters} from './actions/types';
+import rootReducer from './reducers/index';
+~~~
+~~~
+const defaultState = {
+  todos: [
+    {id: 0, text: 'Define the store', completed: true}
+  ],
+  visibilityFilter: Filters.SHOW_ALL
+};
+~~~
+~~~
+/* eslint-disable no-underscore-dangle */
+const store = createStore(
+  rootReducer, defaultState,
+  window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__()
+);
+/* eslint-enable */
+~~~
+
+### Provider
+
+* Prepare Router to provide the store to react components
+* modif in `/src/router.js`
+
+~~~
+import {Router, Route, IndexRoute} from 'react-router';
+import {Provider} from 'react-redux';
+import store, {history} from './store';
+~~~
+~~~
+const defaultRouter = (
+  <Provider store={store}>
+    <Router history={history}>
+      <Route path="/" component={App}>
+        <IndexRoute component={Button}/>
+        <Route path="/todoapp" component={TodoApp}/>
+      </Route>
+    </Router>
+  </Provider>
+);
+~~~
+
+> In the Browser you can go in the inspector, in the `Redux` tab, 
+> and see some `@@router` actions dispatched when you change page.
