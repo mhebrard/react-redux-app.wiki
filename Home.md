@@ -173,15 +173,22 @@ it('renders without crashing', () => {
   const div = document.createElement('div');
   ReactDOM.render(<App/>, div);
 });
-
-----------
 ~~~
-* tips for css
+
+ * modif in `/src/index.js
 
 ~~~
+import React from 'react';
+import ReactDOM from 'react-dom';
+import App from './app';
 /* eslint-disable import/no-unassigned-import */
-import './app.css';
+import './index.css';
 /* eslint-enable */
+
+ReactDOM.render(
+  <App/>,
+  document.getElementById('root')
+);
 ~~~
 
 * start the server
@@ -190,6 +197,178 @@ import './app.css';
 npm start
 ~~~
 
-## React
+> in the browser you can see the react logo, welcome to react and the first message.
 
+## React
 ### First components
+
+* create `/src/components` directory
+
+~~~
+cd src/
+mkdir components
+~~~
+
+* creates a Main component
+
+~~~
+cd components
+touch main.js
+~~~
+
+* code in `/src/components/main.js`
+
+~~~
+import React from 'react';
+
+const Main = () => (
+  <div>
+    <h2>
+      React Main Component
+    </h2>
+  </div>
+);
+
+export default Main;
+~~~
+
+* add Main component in you app
+* modif in `/src/app.js`
+
+~~~
+import Main from './components/main';
+~~~
+~~~
+<p className="app-intro">
+  To get started, edit <code>src/app.js</code> and save to reload.
+</p>
+<Main/>
+~~~
+
+> In the browser you see the react logo and the text from Main component
+
+### Routing
+
+* create some other components
+
+~~~
+touch button.js todo-app.js
+~~~
+
+* code in `/src/components/button.js`
+
+~~~
+import React from 'react';
+import {Link} from 'react-router';
+
+const Button = () => (
+  <Link to="/todoapp">
+    <button>
+      Todo App
+    </button>
+  </Link>
+);
+
+export default Button;
+~~~
+
+* code in `/src/components/todo-app.js`
+
+~~~
+import React from 'react';
+
+const TodoApp = () => (
+  <div>
+    This is my TODOs
+  </div>
+);
+
+export default TodoApp;
+~~~
+
+* prepare Main component to manage the links and have children components
+* modif in `/src/components/main.js`
+
+~~~
+import {Link} from 'react-router';
+import PropTypes from 'prop-types';
+~~~
+~~~
+const Main = ({children}) => (
+  <div>
+    <h2>
+      <Link to="/">
+        React Main Component
+      </Link>
+    </h2>
+    {React.cloneElement(children)}
+  </div>
+);
+~~~
+~~~
+Main.propTypes = {
+  children: PropTypes.element.isRequired
+};
+~~~
+
+* prepare App component to pass the children
+* modify `/src/app.js`
+
+~~~
+<Main {...this.props}/>
+~~~
+
+* create router
+
+~~~
+cd ../
+touch router.js
+~~~
+
+* code in `/src/router.js`
+
+~~~
+import React from 'react';
+import {Router, Route, IndexRoute, browserHistory} from 'react-router';
+import App from './app';
+import Button from './components/button';
+import TodoApp from './components/todo-app';
+
+const defaultRouter = (
+  <Router history={browserHistory}>
+    <Route path="/" component={App}>
+      <IndexRoute component={Button}/>
+      <Route path="/todoapp" component={TodoApp}/>
+    </Route>
+  </Router>
+);
+
+export default defaultRouter;
+~~~
+
+* prepare Index to use the Router component
+* modif in `/src/index.js`
+
+~~~
+import Router from './router';
+~~~
+~~~
+ReactDOM.render(
+  Router,
+  document.getElementById('root')
+);
+~~~
+
+* add a bit of CSS
+* modif in `index.css`
+
+~~~
+button {
+  cursor: pointer;
+}
+~~~
+
+> In the Browser you see the home page with the Main component and the Button component.
+> Click on the link in Button component change URL and display the TodoList component
+> Click on Main component title go back to the Home page with Button component
+> Browser navigation back and forward works fine.
