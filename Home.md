@@ -841,7 +841,6 @@ export default TodoAppContainer;
 ~~~
 
 * update Router to use TodoAppContainer
-
 * modif in `/src/router.js`
 
 ~~~
@@ -912,6 +911,7 @@ const AddTodo = ({addOnSubmit}) => (
 AddTodo.propTypes = {
   addOnSubmit: PropTypes.func.isRequired
 };
+~~~
 
 * update TodoAppContainer to pass addOnSubmit
 * modif in `/src/containers/todo-app-containers.js`
@@ -934,4 +934,385 @@ const mapDispatchToProps = dispatch => ({
 > In the Browser, you can add a todo to the list using the form.
 
 ### Filters
-...
+The Footer component will display the visibility filters. We need a button for each filter that will update the store according the user click.
+Each button and on click event will be manage by one component.
+
+* create Filter component
+
+~~~
+cd ../components/
+touch filter.js
+~~~
+
+* code in `/src/components/filter.js`
+
+~~~
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
+
+class Filter extends Component {
+  constructor() {
+    super();
+    this.handleClick = this.handleClick.bind(this);
+  }
+  render() {
+    const {label, filter, visibilityFilter} = this.props;
+    return (
+      <span
+        style={{
+          textDecoration: filter === visibilityFilter ? 'underline' : 'none',
+          cursor: 'pointer'
+        }}
+        onClick={this.handleClick}
+        >
+        {label}
+      </span>
+    );
+  }
+  handleClick() {
+    this.props.filterOnClick(this.props.filter);
+  }
+}
+
+Filter.propTypes = {
+  label: PropTypes.string.isRequired,
+  filter: PropTypes.string.isRequired,
+  visibilityFilter: PropTypes.string.isRequired,
+  filterOnClick: PropTypes.func.isRequired
+};
+
+export default Filter;
+~~~
+
+* update Footer component to use Filter
+* modif in `/src/components/footer.js`
+
+~~~
+import React, {Component} from 'react';
+import PropTypes from 'prop-types';
+import Filter from './filter';
+~~~
+~~~
+class Footer extends Component {
+  render() {
+    const {filters} = this.props;
+    return (
+      <div>
+        Show:
+        {' '}
+        <Filter
+          label="All"
+          filter={filters.SHOW_ALL}
+          {...this.props}
+          />
+        {' - '}
+        <Filter
+          label="Active"
+          filter={filters.SHOW_ACTIVE}
+          {...this.props}
+          />
+        {' - '}
+        <Filter
+          label="Completed"
+          filter={filters.SHOW_COMPLETED}
+          {...this.props}
+          />
+      </div>
+    );
+  }
+}
+~~~
+~~~
+Footer.propTypes = {
+  filters: PropTypes.object.isRequired
+};
+~~~
+
+* update TodoAppContainer to pass the props needed by Footer and Filter and to manage visibilityFilter
+* modif in `/src/containers/todo-app-container.js`
+
+~~~
+import {addTodo, setVisibilityFilter, toggleTodo} from '../actions/index';
+import {Filters} from '../actions/types';
+~~~
+~~~
+// Filters
+const getVisibleTodos = (todos, filter) => {
+  switch (filter) {
+    case Filters.SHOW_ALL:
+      return todos;
+    case Filters.SHOW_COMPLETED:
+      return todos.filter(t => t.completed);
+    case Filters.SHOW_ACTIVE:
+      return todos.filter(t => !t.completed);
+    default:
+      throw new Error('Unknown Filter: ' + filter);
+  }
+};
+~~~
+~~~
+const mapStateToProps = state => ({
+  filters: Filters,
+  todos: getVisibleTodos(state.todos, state.visibilityFilter),
+  visibilityFilter: state.visibilityFilter
+});
+~~~
+~~~
+const mapDispatchToProps = dispatch => ({
+  addOnSubmit: e => {
+    e.preventDefault();
+    const input = e.target.querySelector('input');
+    dispatch(addTodo(input.value));
+    input.value = '';
+  },
+  filterOnClick: f => dispatch(setVisibilityFilter(f)),
+  todoOnClick: id => dispatch(toggleTodo(id))
+});
+~~~
+
+> In the Browser, you can click on the different filters and it display only the corresponding todo
+
+## API call
+When we need to call an API, we need to deal with asynchronous data flow.
+Redux use **Middleware** for handle that. Middleware consume actions and re-dispatch actions to the reducers. 
+We also need specific actions to handle the request status.
+Let's call a initial todo list asynchronously in our app.
+
+* create data file
+
+~~~
+cd ../../public/
+touch todos.json
+~~~
+
+* code in `/public/todos.json`
+
+~~~
+{ "todos": [
+  {"id": 0, "text": "Run App", "completed": true},
+  {"id": 1, "text": "Routing", "completed": true},
+  {"id": 2, "text": "Redux Store", "completed": true},
+  {"id": 3, "text": "Dispatch Actions", "completed": true},
+  {"id": 4, "text": "Todo List", "completed": true},
+  {"id": 5, "text": "API Call", "completed": false}
+]}
+~~~
+
+* create request action types
+* modif in `/src/actions/types.js`
+
+~~~
+export const Request = {
+  GET_TODO: 'GET_TODO',
+  GET_TODO_ERROR: 'GET_TODO_ERROR',
+  GET_TODO_RESPONSE: 'GET_TODO_RESPONSE'
+};
+~~~
+
+* create DataService middleware
+
+~~~
+cd ../src/
+mkdir middlewares
+cd middlewares/
+touch data-service.js
+~~~
+
+* code in `/src/middlewares/data-service.js`
+
+~~~
+import request from 'superagent';
+import {Request} from '../actions/types';
+
+// Generic request
+const getApi = next => (route, name, key) => {
+  request
+  .get(route)
+  .end((err, res) => {
+    let out = '';
+    if (err) {
+      out = next({
+        type: Request[`${name}_ERROR`],
+        err
+      });
+    } else {
+      const data = JSON.parse(res.text);
+      out = next({
+        type: Request[`${name}_RESPONSE`],
+        data: data[key]
+      });
+    }
+    return out;
+  });
+};
+
+// Action consumer
+const dataService = store => next => action => {
+  next(action);
+  const api = getApi(next);
+  switch (action.type) {
+    case Request.GET_TODO:
+      api('/todos.json', Request.GET_TODO, 'todos');
+      break;
+    default:
+      break;
+  }
+};
+
+export default dataService;
+~~~
+
+* Add the middleware to the store and a loading state
+* modif in `/src/store.js`
+
+~~~
+import {createStore, applyMiddleware, compose} from 'redux';
+import dataService from './middlewares/data-service';
+~~~
+~~~
+const defaultState = {
+  loading: false,
+  todos: [
+    {id: 0, text: 'Define the store', completed: true}
+  ],
+  visibilityFilter: Filters.SHOW_ALL
+};
+~~~
+~~~
+/* eslint-disable no-underscore-dangle */
+const composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
+const store = createStore(
+  rootReducer, defaultState, composeEnhancers(
+    applyMiddleware(dataService)
+  ));
+/* eslint-enable */
+~~~
+
+* update todo reducer to manage the request
+* modif in `/src/reducers/todos.js`
+
+~~~
+import {Todos, Request} from '../actions/types';
+~~~
+~~~
+    case Request.GET_TODO_RESPONSE:
+      return action.data;
+~~~
+
+* create a reducer for loading state
+
+~~~
+cd ../reducers/
+touch loading.js
+~~~
+
+* code in `/src/reducers/loading.js`
+
+~~~
+import {Request} from '../actions/types';
+
+const loading = (state = false, action) => {
+  switch (action.type) {
+    case Request.GET_TODO:
+      return true;
+    case Request.GET_TODO_RESPONSE:
+      return false;
+    case Request.GET_TODO_ERROR:
+      return false;
+    default:
+      return state;
+  }
+};
+
+export default loading;
+~~~
+
+* update root reducer to include loading reducer
+* modif in `/src/reducers/index.js`
+
+~~~
+import loading from './loading';
+~~~
+~~~
+const rootReducer = combineReducers({
+  loading,
+  todos,
+  visibilityFilter,
+  routing: routerReducer
+});
+~~~
+
+* update TodoList component to display loading state
+* modif in `/src/components/todo-list.js`
+
+~~~
+const TodoList = ({todos, todoOnClick, loading}) => (
+  <div>
+    {loading ? <h3>loading...</h3> : ''}
+    <ul>
+      {todos.map(todo => {
+        return (
+          <Todo
+            key={todo.id}
+            todo={todo}
+            todoOnClick={todoOnClick}
+            />
+        );
+      })}
+    </ul>
+  </div>
+);
+~~~
+~~~
+TodoList.propTypes = {
+  todos: PropTypes.arrayOf(PropTypes.shape({
+    id: PropTypes.number.isRequired,
+    completed: PropTypes.bool.isRequired,
+    text: PropTypes.string.isRequired
+  }).isRequired).isRequired,
+  todoOnClick: PropTypes.func.isRequired,
+  loading: PropTypes.bool.isRequired
+};
+~~~
+~~~
+TodoList.defaultProps = {
+  todos: [{
+    id: 0,
+    completed: false,
+    text: 'default todo'
+  }],
+  todoOnClick: () => {
+    console.log('todoOnClick');
+  },
+  loading: false
+};
+~~~
+
+* update TodoAppContainer to pass loading state
+* modif in `/src/container/todo-app-container.js`
+
+~~~
+const mapStateToProps = state => ({
+  filters: Filters,
+  loading: state.loading,
+  todos: getVisibleTodos(state.todos, state.visibilityFilter),
+  visibilityFilter: state.visibilityFilter
+});
+~~~
+
+* update Index to dispatch GET_TODO onload
+* modif in `/src/index.js`
+
+~~~
+import store from './store';
+import {Request} from './actions/types';
+~~~
+~~~
+store.dispatch({type: Request.GET_TODO});
+~~~
+
+> In the browser, you now see the list of todos loaded from `todos.js`.
+> If you go in the inspector, under Redux tab, You can jump on GET_TODO action
+> and then the the 'pending' state with `loading...` text instead of the list
+
+**THE END**
