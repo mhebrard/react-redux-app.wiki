@@ -116,7 +116,6 @@ class Square extends React.Component {
   }
   // Add event handlers
   handleClick() {
-    console.log('onClick');
     const colors = ['red', 'orange', 'yellow', 'green', 'blue'];
     this.setState({
       color: colors[Math.floor(Math.random() * colors.length)]
@@ -125,7 +124,7 @@ class Square extends React.Component {
   render() {
     // Import variable from state
     const {color, handleClick} = this.state;
-    // CSS Style for React
+    // CSS for React
     const cssContainer = {
       display: 'flex',
       justifyContent: 'center',
