@@ -154,7 +154,7 @@ class Square extends React.Component {
 export default Square;
 ~~~
 
-* use the component in your Main component
+* call Square component from Main component
 * modif in `src/main/component.js`
 
 ~~~
