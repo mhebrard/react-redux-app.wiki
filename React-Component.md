@@ -77,7 +77,7 @@ npm start
 
 > in the browser you can see the react header and the title "My Main Wrapper".
 
-### Square
+## Square
 This component will display a square that will change color when mouseclick.
 
 * stop the server to take hand back in the console
