@@ -2,6 +2,7 @@
 
 ## Before starting
 
+* install [Git Bash](https://git-scm.com/)
 * install Chrome extension React Developer Tools
 * install Chrome extension Redux DevTools
 * install [Node](https://nodejs.org/en/)
@@ -15,7 +16,9 @@ npm i -g create-react-app
 * install linter-xo
 
 > in Atom / Settings / Install
+
 > search for 'linter-xo'
+
 > install
 
 * install xo command line
@@ -34,6 +37,20 @@ npm i -g xo
 ~~~
 create-react-app react-redux-app
 ~~~
+
+* go to the project
+
+~~~
+cd react-redux-app
+~~~
+
+* open the project in your text editor
+
+~~~
+atom .
+~~~
+
+----
 
 ### Add dependencies
 
