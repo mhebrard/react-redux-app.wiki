@@ -189,7 +189,7 @@ registerServiceWorker();
 > rename as `register-service-worker.js`
 
 ~~~
-[l.70] .catch(err => {
+[l.79] .catch(err => {
       console.error('Error during service worker registration:', err);
     });
 ~~~
