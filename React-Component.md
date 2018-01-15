@@ -57,6 +57,13 @@ return (
         Welcome to React
       </h1>
     </header>
+    <p className="app-intro">
+      To get started, edit&nbsp;
+      <code>
+      src/app.js
+      </code>
+      &nbsp;and save to reload.
+    </p>
     <Main/>
   </div>
 );
@@ -68,4 +75,4 @@ return (
 npm start
 ~~~
 
-> in the browser you can see the react logo, welcome to react and the title "My Main Wrapper".
+> in the browser you can see the react header and the title "My Main Wrapper".
