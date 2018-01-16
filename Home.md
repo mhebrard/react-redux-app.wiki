@@ -3,24 +3,10 @@
 * [[Setup]]
 * [[React Component]]
 * [[Routing]]
+* [[Redux]]
 
 ----
-
-### Add dependencies
-
-* add react and redux packages to the project
-
-> react-router-redux is not compatible with last version of react-router. 
-> So for now we grab v2.8.0 as suggest in [Redux doc](http://redux.js.org/docs/advanced/UsageWithReactRouter.html)
-
-~~~
-npm i -S prop-types
-npm i -S redux
-npm i -S react-redux
-npm i -S react-router@^2.8.0
-npm i -S react-router-redux
-npm i -S superagent
-~~~
+[Below is out to date]
 
 ----
 
