@@ -2,6 +2,8 @@
 
 * [[Setup]]
 * [[React Component]]
+* [[Routing]]
+
 ----
 
 ### Add dependencies
