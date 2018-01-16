@@ -128,17 +128,10 @@ import rootReducer from './reducer';
 const defaultState = {};
 
 // Addons
-const enhancers = [];
+const enhancers = [
+  window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__() // DevTools
+];
 const middleware = [];
-
-// DevTools
-if (process.env.NODE_ENV === 'development') {
-  const devToolsExtension = window.devToolsExtension;
-
-  if (typeof devToolsExtension === 'function') {
-    enhancers.push(devToolsExtension());
-  }
-}
 
 // Compose Addons
 const composedEnhancers = compose(
