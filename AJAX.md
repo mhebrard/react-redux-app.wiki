@@ -101,7 +101,8 @@ const defaultState = {
 const reducer = (state = defaultState, action) => {
   switch (action.type) {
     case t.SUCCESS: {
-      const data = action.payload.response.data.results.map(p => {
+      const data = action.payload.response.data;
+      const items = data.results.map(p => {
         // Extract pokemon id
         const id = p.url.match(/\/([0-9]*)\/$/)[1];
         // Simple pokemon object
@@ -109,7 +110,9 @@ const reducer = (state = defaultState, action) => {
       });
       // Erase previous list with new
       return {...state,
-        items: data
+        items,
+        previous: data.previous,
+        next: data.next
       };
     }
     default:
@@ -147,5 +150,170 @@ const rootReducer = combineReducers({
 
 ~~~
 // Pokemon
-export const pokemonSelector = state => state.pokemon.items;
+export const pokemonListSelector = state => state.pokemon.items;
+export const pokemonNextSelector = state => state.pokemon.next;
+export const pokemonPreviousSelector = state => state.pokemon.previous;
 ~~~
+
+## Display
+
+* create component files
+
+~~~
+touch component.js
+touch container.js
+~~~
+
+* code in `/src/pokemon/component.js`
+
+~~~
+import React from 'react';
+import PropTypes from 'prop-types';
+
+class Pokemon extends React.Component {
+  render() {
+    // Import properties
+    const {first, items, next, previous, handleClick} = this.props;
+    // CSS Style for React
+    const cssDiv = {
+      textAlign: 'left'
+    };
+    // Template
+    return (
+      <div style={cssDiv}>
+        <button type="button" onClick={handleClick({first})}>
+          Request !
+        </button>
+        <ul>
+          {items.map(item => {
+            return (
+              <li key={item.num}>
+                <a href={item.url}>
+                  {item.num}
+                  &nbsp; - &nbsp;
+                  {item.name}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+        <button type="button" onClick={handleClick({previous})}>
+          prev
+        </button>
+        <button type="button" onClick={handleClick({next})}>
+          next
+        </button>
+      </div>
+    );
+  }
+}
+
+export default Pokemon;
+
+Pokemon.propTypes = {
+  first: PropTypes.string,
+  items: PropTypes.arrayOf(PropTypes.shape({
+    num: PropTypes.number.isRequired,
+    name: PropTypes.string.isRequired,
+    url: PropTypes.string.isRequired
+  }).isRequired),
+  next: PropTypes.string,
+  previous: PropTypes.string,
+  handleClick: PropTypes.func
+};
+
+Pokemon.defaultProps = {
+  first: '',
+  items: [
+    {
+      num: 0,
+      name: 'initiate',
+      url: ''
+    }
+  ],
+  next: '',
+  previous: '',
+  handleClick: () => {
+    console.log('click');
+  }
+};
+~~~
+
+* connect component to store with a container
+* code in `/src/pokemon/container.js`
+
+~~~
+import {connect} from 'react-redux';
+import * as s from '../selectors';
+import * as a from './actions';
+import Component from './component';
+
+const mapStateToProps = state => ({
+  items: s.pokemonListSelector(state),
+  next: s.pokemonNextSelector(state),
+  previous: s.pokemonPreviousSelector(state),
+  first: 'https://pokeapi.co/api/v2/pokemon'
+});
+
+const mapDispatchToProps = dispatch => ({
+  handleClick: url => {
+    dispatch(a.requestPokemon(url));
+  }
+});
+
+const Container = connect(
+  mapStateToProps,
+  mapDispatchToProps
+)(Component);
+
+export default Container;
+~~~
+
+* expose container to the App
+* code in `/src/pokemon/index.js`
+
+~~~
+import container from './container';
+~~~
+~~~
+export default container;
+~~~
+
+* add a button in the menu for Pokemon module
+* modif in `src/menu/component.js`
+
+~~~
+<li>
+  <Link to="/pokemon">
+    Pokemon
+  </Link>
+</li>
+~~~
+
+* include Pokemon module in the routes of Main module
+* modif in `src/main/component.js`
+
+~~~
+import Pokemon from '../pokemon';
+~~~
+~~~
+return (
+  <div className="main">
+    <h1>
+      My Main Wrapper
+    </h1>
+    <Menu/>
+    <Route path="/square" component={Square}/>
+    <Route path="/pokemon" component={Pokemon}/>
+  </div>
+);
+~~~
+
+* start the server
+
+~~~
+npm start
+~~~
+
+> in the browser you can see the react logo, welcome to react, the title "My Main Wrapper", a red square and a request button.
+> on click on the button, a list of pokemon will be displayed.
