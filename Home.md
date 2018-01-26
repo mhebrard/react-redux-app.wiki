@@ -4,6 +4,7 @@
 * [[React Component]]
 * [[Routing]]
 * [[Redux]]
+* [[AJAX]]
 
 ----
 [Below is out to date]
