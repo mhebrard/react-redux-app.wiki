@@ -2,3 +2,4 @@
 * [[React Component]]
 * [[Routing]]
 * [[Redux]]
+* [[AJAX]]
