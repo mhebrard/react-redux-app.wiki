@@ -45,14 +45,28 @@ export const FAILURE = 'pokemon/FAILURE';
 
 ~~~
 import request from 'axios';
+import * as s from '../selectors';
 import * as t from './action-types';
 
 // Request manager
-export function requestPokemon() {
-  return dispatch => {
+export function requestPokemon(mode) {
+  return (dispatch, getState) => {
+    // Select url
+    let url;
+    switch (mode) {
+      case 'prev':
+        url = s.pokemonPreviousSelector(getState());
+        break;
+      case 'next':
+        url = s.pokemonNextSelector(getState());
+        break;
+      default:
+        url = 'https://pokeapi.co/api/v2/pokemon';
+    }
     // Notification
-    dispatch({type: t.FETCH, payload: null});
-    return fetchPokemon().then(
+    dispatch({type: t.FETCH, payload: url});
+    // Request
+    return fetchPokemon(url).then(
       response => {
         dispatch({type: t.SUCCESS, payload: {response}});
       },
@@ -78,8 +92,7 @@ export function requestOther() {
 }
 
 // API Call
-function fetchPokemon() {
-  const url = 'http://pokeapi.co/api/v2/pokemon';
+function fetchPokemon(url) {
   const method = 'get'; // Or 'post'
   // Get params are an object: query.params={key: value}
   // Post data are an object: query.data= {key: value}
@@ -95,7 +108,9 @@ function fetchPokemon() {
 import * as t from './action-types';
 
 const defaultState = {
-  items: {}
+  items: [],
+  previous: null,
+  next: null
 };
 
 const reducer = (state = defaultState, action) => {
@@ -173,35 +188,34 @@ import PropTypes from 'prop-types';
 class Pokemon extends React.Component {
   render() {
     // Import properties
-    const {first, items, next, previous, handleClick} = this.props;
+    const {items, handleNext, handlePrevious, handleRequest} = this.props;
     // CSS Style for React
     const cssDiv = {
-      textAlign: 'left'
+      textAlign: 'left',
+      display: 'inline-block'
     };
     // Template
     return (
       <div style={cssDiv}>
-        <button type="button" onClick={handleClick({first})}>
-          Request !
+        <button type="button" onClick={handleRequest}>
+          Request
         </button>
         <ul>
           {items.map(item => {
             return (
               <li key={item.num}>
-                <a href={item.url}>
-                  {item.num}
-                  &nbsp; - &nbsp;
-                  {item.name}
-                </a>
+                {item.num}
+                &nbsp; - &nbsp;
+                {item.name}
               </li>
             );
           })}
         </ul>
-        <button type="button" onClick={handleClick({previous})}>
-          prev
+        <button type="button" onClick={handlePrevious}>
+          &lt; prev
         </button>
-        <button type="button" onClick={handleClick({next})}>
-          next
+        <button type="button" onClick={handleNext}>
+          next &gt;
         </button>
       </div>
     );
@@ -211,19 +225,17 @@ class Pokemon extends React.Component {
 export default Pokemon;
 
 Pokemon.propTypes = {
-  first: PropTypes.string,
   items: PropTypes.arrayOf(PropTypes.shape({
     num: PropTypes.number.isRequired,
     name: PropTypes.string.isRequired,
     url: PropTypes.string.isRequired
   }).isRequired),
-  next: PropTypes.string,
-  previous: PropTypes.string,
-  handleClick: PropTypes.func
+  handleNext: PropTypes.func,
+  handlePrevious: PropTypes.func,
+  handleRequest: PropTypes.func
 };
 
 Pokemon.defaultProps = {
-  first: '',
   items: [
     {
       num: 0,
@@ -231,9 +243,13 @@ Pokemon.defaultProps = {
       url: ''
     }
   ],
-  next: '',
-  previous: '',
-  handleClick: () => {
+  handleNext: () => {
+    console.log('next');
+  },
+  handlePrevious: () => {
+    console.log('prev');
+  },
+  handleRequest: () => {
     console.log('click');
   }
 };
@@ -249,15 +265,18 @@ import * as a from './actions';
 import Component from './component';
 
 const mapStateToProps = state => ({
-  items: s.pokemonListSelector(state),
-  next: s.pokemonNextSelector(state),
-  previous: s.pokemonPreviousSelector(state),
-  first: 'https://pokeapi.co/api/v2/pokemon'
+  items: s.pokemonListSelector(state)
 });
 
 const mapDispatchToProps = dispatch => ({
-  handleClick: url => {
-    dispatch(a.requestPokemon(url));
+  handleRequest: () => {
+    dispatch(a.requestPokemon('first'));
+  },
+  handlePrevious: () => {
+    dispatch(a.requestPokemon('prev'));
+  },
+  handleNext: () => {
+    dispatch(a.requestPokemon('next'));
   }
 });
 
@@ -315,5 +334,7 @@ return (
 npm start
 ~~~
 
-> in the browser you can see the react logo, welcome to react, the title "My Main Wrapper", a red square and a request button.
-> on click on the button, a list of pokemon will be displayed.
+> in the browser you can see the previous elements
+> click on the button "Pokemon" in the menu
+> click on the button "Request", a list of pokemon will be displayed.
+> click on button "< prev" or "next >" to request other pokemons.
