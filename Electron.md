@@ -1,0 +1,157 @@
+Electron allows to develop a desktop application with the technologies of the web. Our goal here is to develop a common code-base between web app and desktop app.
+We will now run our app in two environments (web or desktop). The library [Foreman](https://github.com/ddollar/foreman) will help us to manage the profiles. 
+
+## Setup
+
+* stop the server to take hand back in the console
+
+* install foreman command line
+
+~~~
+npm i -g foreman
+~~~
+
+* install electron dependencies
+
+~~~
+npm i -S electron
+npm i -D electron-builder
+~~~
+
+* configure the app
+* modif in `/package.json`
+
+~~~
+"homepage": "./",
+  "main": "src/start.js",
+  "build": {
+    "appId": "com.electron.electron-react-redux-app",
+    "win": {
+      "iconUrl": "https://cdn2.iconfinder.com/data/icons/designer-skills/128/react-256.png"
+    },
+    "directories": {
+      "buildResources": "public"
+    }
+  },
+~~~
+~~~
+"scripts": {
+    "start": "nf start -p 3000",
+    "build": "react-scripts build",
+    "test": "xo && react-scripts test --env=jsdom",
+    "eject": "react-scripts eject",
+    "electron": "electron .",
+    "electron-start": "node src/start-react",
+    "react-start": "react-scripts start",
+    "pack": "build --dir",
+    "dist": "npm run build && build",
+    "postinstall": "install-app-deps"
+  },
+~~~
+
+* setup foreman
+* create Procfile
+
+~~~
+cd ../../
+touch Procfile
+~~~
+
+* code in `/Procfile`
+
+~~~
+react: npm run react-start
+electron: npm run electron-start
+~~~
+
+## Electron
+
+* create start.js
+
+~~~
+cd src/
+touch start.js
+~~~
+
+* code in `/src/start.js`
+
+~~~
+const electron = require('electron')
+const app = electron.app
+const BrowserWindow = electron.BrowserWindow
+
+const path = require('path')
+const url = require('url')
+
+let mainWindow
+
+function createWindow() {
+  mainWindow = new BrowserWindow({ width: 800, height: 600 })
+
+  mainWindow.loadURL(
+    process.env.ELECTRON_START_URL ||
+    url.format({
+      pathname: path.join(__dirname, '/../build/index.html'),
+      protocol: 'file:',
+      slashes: true,
+    }),
+  )
+
+  mainWindow.on('closed', () => {
+    mainWindow = null
+  })
+}
+
+app.on('ready', createWindow)
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit()
+  }
+})
+
+app.on('activate', () => {
+  if (mainWindow === null) {
+    createWindow()
+  }
+})
+~~~
+
+* create file start-react.js
+
+~~~
+touch start-react.js
+~~~
+
+* code in `/src/start-react.js`
+
+~~~
+const net = require('net')
+const childProcess = require('child_process')
+
+const port = process.env.PORT ? process.env.PORT - 100 : 3000
+
+process.env.ELECTRON_START_URL = `http://localhost:${port}`
+
+const client = new net.Socket()
+
+let startedElectron = false
+const tryConnection = () => {
+  client.connect({ port }, () => {
+    client.end()
+    if (!startedElectron) {
+      console.log('starting electron')
+      startedElectron = true
+      const exec = childProcess.exec
+      exec('npm run electron')
+    }
+  })
+}
+
+tryConnection()
+
+client.on('error', () => {
+  setTimeout(tryConnection, 1000)
+})
+~~~
+
