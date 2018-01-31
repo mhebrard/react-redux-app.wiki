@@ -16,6 +16,8 @@ npm i -g foreman
 ~~~
 npm i -S electron
 npm i -D electron-builder
+npm i -D electron-react-devtools
+npm i -D electron-redux-devtools
 ~~~
 
 * configure the app
@@ -76,45 +78,45 @@ touch start.js
 * code in `/src/start.js`
 
 ~~~
-const electron = require('electron')
-const app = electron.app
-const BrowserWindow = electron.BrowserWindow
+import electron from 'electron';
+import path from 'path';
+import url from 'url';
 
-const path = require('path')
-const url = require('url')
+const app = electron.app;
+const BrowserWindow = electron.BrowserWindow;
 
-let mainWindow
+let mainWindow;
 
 function createWindow() {
-  mainWindow = new BrowserWindow({ width: 800, height: 600 })
+  mainWindow = new BrowserWindow({width: 800, height: 600});
 
   mainWindow.loadURL(
     process.env.ELECTRON_START_URL ||
     url.format({
       pathname: path.join(__dirname, '/../build/index.html'),
       protocol: 'file:',
-      slashes: true,
+      slashes: true
     }),
-  )
+  );
 
   mainWindow.on('closed', () => {
-    mainWindow = null
-  })
+    mainWindow = null;
+  });
 }
 
-app.on('ready', createWindow)
+app.on('ready', createWindow);
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
-    app.quit()
+    app.quit();
   }
-})
+});
 
 app.on('activate', () => {
   if (mainWindow === null) {
-    createWindow()
+    createWindow();
   }
-})
+});
 ~~~
 
 * create file start-react.js
@@ -126,32 +128,48 @@ touch start-react.js
 * code in `/src/start-react.js`
 
 ~~~
-const net = require('net')
-const childProcess = require('child_process')
+import net from 'net';
+import childProcess from 'child_process';
 
-const port = process.env.PORT ? process.env.PORT - 100 : 3000
+const port = process.env.PORT ? process.env.PORT - 100 : 3000;
 
-process.env.ELECTRON_START_URL = `http://localhost:${port}`
+process.env.ELECTRON_START_URL = `http://localhost:${port}`;
 
-const client = new net.Socket()
+const client = new net.Socket();
 
-let startedElectron = false
+let startedElectron = false;
 const tryConnection = () => {
-  client.connect({ port }, () => {
-    client.end()
+  client.connect({port}, () => {
+    client.end();
     if (!startedElectron) {
-      console.log('starting electron')
-      startedElectron = true
-      const exec = childProcess.exec
-      exec('npm run electron')
+      console.log('starting electron');
+      startedElectron = true;
+      const exec = childProcess.exec;
+      exec('npm run electron');
     }
-  })
-}
+  });
+};
 
-tryConnection()
+tryConnection();
 
 client.on('error', () => {
-  setTimeout(tryConnection, 1000)
-})
+  setTimeout(tryConnection, 1000);
+});
 ~~~
 
+* Handling the devtools
+* modify `/src/store.js`
+
+~~~
+// Addons
+const enhancers = [];
+const middleware = [thunk];
+
+// DevTools
+const devTools = window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__();
+if (devTools !== undefined) {
+  enhancers.push(devTools);
+}
+console.log('activate react devtools:', 'require(\'electron-react-devtools\').install()');
+console.log('activate redux devtools:', 'require(\'electron-redux-devtools\').install()');
+~~~
