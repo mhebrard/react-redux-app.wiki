@@ -78,9 +78,9 @@ touch start.js
 * code in `/src/start.js`
 
 ~~~
-import electron from 'electron';
-import path from 'path';
-import url from 'url';
+const electron = require('electron');
+const path = require('path');
+const url = require('url');
 
 const app = electron.app;
 const BrowserWindow = electron.BrowserWindow;
@@ -128,8 +128,8 @@ touch start-react.js
 * code in `/src/start-react.js`
 
 ~~~
-import net from 'net';
-import childProcess from 'child_process';
+const net = require('net');
+const childProcess = require('child_process');
 
 const port = process.env.PORT ? process.env.PORT - 100 : 3000;
 
@@ -173,3 +173,12 @@ if (devTools !== undefined) {
 console.log('activate react devtools:', 'require(\'electron-react-devtools\').install()');
 console.log('activate redux devtools:', 'require(\'electron-redux-devtools\').install()');
 ~~~
+
+* start the server
+
+~~~
+npm start
+~~~
+
+> in the browser you can see the previous elements
+> in addition, a window is open with the desktop version of the App
