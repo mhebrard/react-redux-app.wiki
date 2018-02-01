@@ -192,22 +192,28 @@ cd ../
 mkdir assets
 cd assets
 mkdir icons
-cd icons
-mkdir mac
-mkdir png
-mkdir win
 ~~~
 
 * create an 1024x1024 PNG
 * go to [iconvert](https://iconverticons.com/online/) and drag your image
 * save all ICO, ICNS, PNG files
-* put ICO file in /assets/icons/win directory
-* put ICNS file in ./icon/mac directory
-* unzip PNGs files in ./icon/png directory
+* put ICO file in `/assets` directory
+* put ICNS file in `/assets` directory
+* unzip PNGs files in `/assets/icons` directory
+
+* copy ICO file in `/public`
+* rename the file `favicon.ico`
+
+* modify in `/public/manifest.json`
 
 ~~~
-// Create the browser window
-// win = new BrowserWindow({icon: path.join(__dirname, 'icon/png/64x64.png')});
+"icons": [
+  {
+    "src": "assets/icons",
+    "sizes": "64x64 32x32 24x24 16x16",
+    "type": "image/x-icon"
+  }
+]
 ~~~
 
 * start the server
@@ -217,4 +223,32 @@ npm start
 ~~~
 
 > in the browser you can see the previous elements
+> the favicon has changed (`/public/favicon.ico`)
 > in addition, a window is open with the desktop version of the App
+
+## Build
+
+* build the web version
+
+~~~
+npm run build
+~~~
+
+> the web app production version is created in `/build` directory
+
+* build the desktop version (unpacked)
+
+~~~
+npm run pack
+~~~
+
+> the desktop app unpacked version is created in `/dist` directory
+
+* build the desktop version (packed)
+
+~~~
+npm run dist
+~~~
+
+> web app (`/build`) and desktop app (`/dist`) are created.
+> in addition the desktop version is packed in a single .exe file
