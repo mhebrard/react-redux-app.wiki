@@ -7,4 +7,31 @@
 * [[AJAX]]
 * [[Electron]]
 
+## Build
+
+* build the web version
+
+~~~
+npm run build
+~~~
+
+> the web app production version is created in `/build` directory
+
+* build the desktop version (unpacked)
+
+~~~
+npm run pack
+~~~
+
+> the desktop app unpacked version is created in `/dist` directory
+
+* build the desktop version (packed)
+
+~~~
+npm run dist
+~~~
+
+> web app (`/build`) and desktop app (`/dist`) are created.
+> in addition the desktop version is packed in a single .exe file
+
 **THE END**
