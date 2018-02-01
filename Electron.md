@@ -225,30 +225,3 @@ npm start
 > in the browser you can see the previous elements
 > the favicon has changed (`/public/favicon.ico`)
 > in addition, a window is open with the desktop version of the App
-
-## Build
-
-* build the web version
-
-~~~
-npm run build
-~~~
-
-> the web app production version is created in `/build` directory
-
-* build the desktop version (unpacked)
-
-~~~
-npm run pack
-~~~
-
-> the desktop app unpacked version is created in `/dist` directory
-
-* build the desktop version (packed)
-
-~~~
-npm run dist
-~~~
-
-> web app (`/build`) and desktop app (`/dist`) are created.
-> in addition the desktop version is packed in a single .exe file
