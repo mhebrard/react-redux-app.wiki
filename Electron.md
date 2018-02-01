@@ -35,8 +35,7 @@ npm i -D electron-redux-devtools
 "build": {
   "appId": "com.electron-react-redux-app",
   "win": {
-    "target": "nsis",
-    "icon": "https://cdn2.iconfinder.com/data/icons/designer-skills/128/react-256.png"
+    "target": "nsis"
   },
   "directories": {
     "buildResources": "assets"
@@ -180,6 +179,35 @@ if (devTools !== undefined) {
 }
 console.log('activate react devtools:', 'require(\'electron-react-devtools\').install()');
 console.log('activate redux devtools:', 'require(\'electron-redux-devtools\').install()');
+~~~
+
+## Fav-icon
+
+> see [source](https://www.christianengvall.se/electron-app-icons/)
+
+* create icons folder
+
+~~~
+cd ../
+mkdir assets
+cd assets
+mkdir icons
+cd icons
+mkdir mac
+mkdir png
+mkdir win
+~~~
+
+* create an 1024x1024 PNG
+* go to [iconvert](https://iconverticons.com/online/) and drag your image
+* save all ICO, ICNS, PNG files
+* put ICO file in /assets/icons/win directory
+* put ICNS file in ./icon/mac directory
+* unzip PNGs files in ./icon/png directory
+
+~~~
+// Create the browser window
+// win = new BrowserWindow({icon: path.join(__dirname, 'icon/png/64x64.png')});
 ~~~
 
 * start the server
