@@ -14,7 +14,7 @@ npm i -g foreman
 * install electron dependencies
 
 ~~~
-npm i -S electron
+npm i -D electron
 npm i -D electron-builder
 npm i -D electron-react-devtools
 npm i -D electron-redux-devtools
@@ -24,17 +24,24 @@ npm i -D electron-redux-devtools
 * modif in `/package.json`
 
 ~~~
+"description": "React Redux Electron App",
+"author": {
+  "name": "Maxime HEBRARD",
+  "email": "maxime.hebrard@gmail.com",
+  "url": "https://github.com/mhebrard"
+},
 "homepage": "./",
-  "main": "src/start.js",
-  "build": {
-    "appId": "com.electron.electron-react-redux-app",
-    "win": {
-      "iconUrl": "https://cdn2.iconfinder.com/data/icons/designer-skills/128/react-256.png"
-    },
-    "directories": {
-      "buildResources": "public"
-    }
+"main": "public/electron.js",
+"build": {
+  "appId": "com.electron-react-redux-app",
+  "win": {
+    "target": "nsis",
+    "icon": "https://cdn2.iconfinder.com/data/icons/designer-skills/128/react-256.png"
   },
+  "directories": {
+    "buildResources": "assets"
+  }
+},
 ~~~
 ~~~
 "scripts": {
@@ -68,14 +75,14 @@ electron: npm run electron-start
 
 ## Electron
 
-* create start.js
+* create electron.js
 
 ~~~
-cd src/
-touch start.js
+cd public/
+touch electron.js
 ~~~
 
-* code in `/src/start.js`
+* code in `/public/electron.js`
 
 ~~~
 const electron = require('electron');
@@ -122,6 +129,7 @@ app.on('activate', () => {
 * create file start-react.js
 
 ~~~
+cd ../src/
 touch start-react.js
 ~~~
 
