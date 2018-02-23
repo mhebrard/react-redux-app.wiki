@@ -35,4 +35,24 @@ npm run dist
 > web app (`/build`) and desktop app (`/dist`) are created.
 > in addition the desktop version is packed in a single .exe file
 
+## Run
+
+* run dev version of both web and electron
+
+~~~
+npm start
+~~~
+
+* run dev version of web only
+
+~~~
+npm run react-start
+~~~
+
+* run dev version of electron only
+
+~~~
+npm run electron-start
+~~~
+
 **THE END**
