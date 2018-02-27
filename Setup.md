@@ -202,3 +202,31 @@ npm start
 
 > in the browser you can see the react logo, welcome to react and the first message.
 
+## Deploy
+We can add a script to automatically build the app and upload the prod version on github gh-pages
+
+* stop the server to take hand back in the console
+
+* install the dependencies
+
+~~~
+npm i -D gh-pages
+~~~
+
+* add the script
+* modif in `/packages.json`
+
+~~~
+"scripts": {
+...
+  "deploy": "npm run build && gh-pages -d build"
+}
+~~~
+
+* deploy the web app on github.io
+
+~~~
+npm run deploy
+~~~
+
+> see [github help](https://help.github.com/articles/configuring-a-publishing-source-for-github-pages/) to configure your webpage
