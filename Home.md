@@ -8,25 +8,54 @@
 * [[Electron]]
 * [[A-Frame]]
 
-## Build
+## npm scripts
+### Dev
 
-* build the web version
+* start dev version of both web and standalone apps.
+
+~~~
+npm start
+~~~
+
+> a web page is opened and the desktop app is launched
+
+* start dev version of web app
+
+~~~
+npm run react-start
+~~~ 
+
+> a web page is opened
+
+* start dev version of standalone app.
+
+~~~
+npm run electron-start
+~~~
+
+> the desktop app is launched
+
+### Prod
+
+* build prod version of web app
 
 ~~~
 npm run build
 ~~~
 
-> the web app production version is created in `/build` directory
+> the prod version of web app is created in `/build` directory
 
-* build the desktop version (unpacked)
+* build prod version of standalone app (unpacked)
 
 ~~~
 npm run pack
 ~~~
 
-> the desktop app unpacked version is created in `/dist` directory
+> the unpacked version of desktop app is created in `/dist` directory
 
-* build the desktop version (packed)
+### Dist
+
+* build prod version of both web app and standalone app (packed)
 
 ~~~
 npm run dist
@@ -35,24 +64,12 @@ npm run dist
 > web app (`/build`) and desktop app (`/dist`) are created.
 > in addition the desktop version is packed in a single .exe file
 
-## Run
-
-* run dev version of both web and electron
+* deploy web version on github gh-pages
 
 ~~~
-npm start
+npm run deploy
 ~~~
 
-* run dev version of web only
-
-~~~
-npm run react-start
-~~~
-
-* run dev version of electron only
-
-~~~
-npm run electron-start
-~~~
+> the prod version of web app is upload on gh-pages.
 
 **THE END**
