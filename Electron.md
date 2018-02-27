@@ -52,7 +52,8 @@ npm i -D electron-redux-devtools
     "electron-start": "node src/start-react",
     "react-start": "react-scripts start",
     "pack": "build --dir",
-    "dist": "npm run build && build"
+    "dist": "npm run build && build",
+    "deploy": "npm run build && gh-pages -d build"
   },
 ~~~
 
